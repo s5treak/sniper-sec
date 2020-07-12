@@ -1,0 +1,71 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
+|
+*/
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Auth::routes();
+
+Route::get('/home', 'HomeController@index')->name('home');
+
+Route::get('/bulk-mailer', 'DashboardController@bulkMailerPage')->name('bulkmailer');
+
+Route::post('/bulk-mailer', 'DashboardController@sendBulkMail')->name('spoofmailer');
+
+Route::get('/spoof-mailer', 'DashboardController@spoofMailerPage');
+
+Route::post('/spoof-mailer', 'DashboardController@sendspoofMail');
+
+
+Route::get('/spoof-caller', 'SpoofCallerController@spoofCallerPage');
+
+Route::post('/spoof-caller', 'DashboardController@sendspoofCaller');
+
+
+Route::get('/spoof-sms', 'SpoofSmSController@spoofSmSPage');
+
+Route::post('/spoof-sms', 'DashboardController@sendspoofSms');
+
+
+Route::get('/cookie-heist', 'DashboardController@cookiePage');
+
+Route::post('/cookie-heist', 'DashboardController@submitCookie');
+
+
+Route::get('/email-extractor', 'EmailExtractorController@extractPage');
+
+Route::get('/fetch-emails', 'EmailExtractorController@fetchEmails');
+
+Route::post('/email-extractor', 'EmailExtractorController@extract');
+
+Route::get('/delete/extracts', 'EmailExtractorController@delete');
+
+
+Route::get('/atpay', 'XSSController@atPay');
+
+Route::get('/xss-payload', 'XSSController@index');
+
+Route::get('/virus-payload', 'VirusController@index');
+
+Route::get('/account', 'AccountController@index');
+
+Route::post('/security', 'AccountController@updateSec');
+
+Route::get('/refer/{referral_id}', 'ReferralController@create')->middleware('refer');
+
+Route::post('/trackUser', 'UserTrackController@trackUser')->name('trackUser');
+
+  
