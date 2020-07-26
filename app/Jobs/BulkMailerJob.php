@@ -103,7 +103,7 @@ class BulkMailerJob implements ShouldQueue
 
         }
 
-        else{
+        else{ 
 
             foreach ($emails as $email) {
 

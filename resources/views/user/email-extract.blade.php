@@ -124,7 +124,12 @@
   
     function checkURL(url) { 
         var res = ""; 
-        if (url.match(regex)) { 
+
+        if(url.charAt(0) == 'w' && url.charAt(1) == 'w' && url.charAt(2) == 'w'){
+
+        	res = "Invalid";
+        }
+        else if (url.charAt(0) !== 'w' && url.charAt(1) !== 'w' && url.charAt(2) !== 'w' && url.match(regex)) { 
             res = "Valid URL"; 
         } else { 
             res = "Invalid"; 

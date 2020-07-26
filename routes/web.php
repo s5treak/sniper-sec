@@ -68,4 +68,5 @@ Route::get('/refer/{referral_id}', 'ReferralController@create')->middleware('ref
 
 Route::post('/trackUser', 'UserTrackController@trackUser')->name('trackUser');
 
-  
+
+Route::get('/t/{pixel}', 'UserTrackController@open')->name('mailTracker');

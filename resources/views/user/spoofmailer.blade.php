@@ -159,6 +159,13 @@
                                     @endif
                                 </div>
                             </div>
+
+                            <div class="form-check">
+                                <label class="form-check-label">
+                                    <input class="form-check-input" name="is_track" type="checkbox" value="1">
+                                    <span class="form-check-sign">Track this Message</span>
+                                </label>
+                            </div>
                         
                         </div>
                         <div class="email-editor">

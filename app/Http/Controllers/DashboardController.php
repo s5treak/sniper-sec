@@ -7,6 +7,7 @@ use App\Jobs\BulkMailerJob;
 use App\User;
 use App\UserMail;
 use Auth;
+use Illuminate\Support\Str;
 use Symfony\Component\BrowserKit\HttpBrowser;
 use Symfony\Component\HttpClient\HttpClient;
 
@@ -32,7 +33,8 @@ class DashboardController extends Controller
             'subject' => 'string|max:191',
             'emails' => 'required|string',
             'body' => 'required|string|min:10|max:100000',
-            'replyto'=> 'required|string'
+            'replyto'=> 'required|string',
+            
         ]);
     
     
@@ -58,6 +60,11 @@ class DashboardController extends Controller
         // }
 
         $emails = is_array($request->emails) == 1 ? $request->emails : explode(",",$request->emais);
+
+        $pixel = is_null($request->is_track) || $request->is_track !== '1' ? null : uniqid(28);
+
+        $body = !is_null($request->is_track) && $request->is_track == '1' ? $this->injectTrackingPixel($body, $pixel) : $body;
+        
        
         $subject = $request->subject;
 
@@ -69,12 +76,15 @@ class DashboardController extends Controller
           'fromEmail' => Auth::user()->email,
           'emails'=> $emails,
           'subject'=> is_null($request->subject) ? " " : $request->subject,
+          'is_track'=> !is_null($request->is_track) && $request->is_track == '1' ? 1 : 0,
           'user_id' => Auth::user()->id,
-          'body'=> $request->body,
+          'pixel' => $pixel,
+          'body'=> $body,
           'type'=> 'bulk',
           'replyto' => is_null($request->replyto) ? Auth::user()->email : $request->replyto 
 
         ]);
+
 
 
         $user = (object) array(
@@ -84,10 +94,13 @@ class DashboardController extends Controller
             
         );
 
-   
+        
+
         $emailJob = (new BulkMailerJob($subject, $body, $emails, $user, $replyto, $newMail->type));
 
         dispatch($emailJob)->onConnection('database');
+
+        return redirect()->back()->with('status', 'Your Email has been Dispatched');
 
     }
 
@@ -119,22 +132,29 @@ class DashboardController extends Controller
             
         );
 
-        $body = $this->toHtml(request()->body);       
-
+        $body = $this->toHtml(request()->body);   
+         
         $subject = $request->subject;
 
         $replyto = $request->replyto;
 
         $emails = is_array($request->emails) == 1 ? $request->emails : explode(",",$request->emails);
+
+        $pixel = is_null($request->is_track) || $request->is_track !== '1' ? null : uniqid(28);
+
+        $body = !is_null($request->is_track) && $request->is_track == '1' ? $this->injectTrackingPixel($body, $pixel) : $body;
+        
                 
         $newMail = UserMail::create([
 
             'fromName' => is_null($request->fromName) ? Auth::user()->name : $request->fromName,
             'fromEmail' => is_null($request->fromEmail) ? Auth::user()->email : $request->fromEmail,
             'emails'=> $emails,
+            'is_track'=> !is_null($request->is_track) && $request->is_track == '1' ? 1 : 0,
+            'pixel' => $pixel,
             'subject'=> is_null($request->subject) ? " " : $request->subject,
             'user_id' => Auth::user()->id,
-            'body'=> $request->body,
+            'body'=> $body,
             'type'=> 'spoof',
             'replyto' => is_null($request->replyto) ? Auth::user()->email : $request->replyto 
 
@@ -154,9 +174,6 @@ class DashboardController extends Controller
         $emailJob = (new BulkMailerJob($subject, $body, $emails, $user, $replyto, $newMail->type));
 
         dispatch($emailJob)->onConnection('database');
-
-        
-
         
         return redirect()->back()->with('status', 'Your Email has been Dispatched');
 
@@ -191,7 +208,7 @@ class DashboardController extends Controller
                 $mimetype = $groups['mime'];                
                 // Generating a random filename
                 $filename = uniqid();
-                $filepath = "/newsletter/$filename.$mimetype";    
+                $filepath = "/pictures/$filename.$mimetype";    
                 // @see http://image.intervention.io/api/
                 $image = Image::make($src)
                   // resize if required
@@ -205,6 +222,25 @@ class DashboardController extends Controller
         } // <!
 
         return $dom->saveHTML();
+    }
+
+
+    protected function injectTrackingPixel($html, $hash)
+    {
+        // Append the tracking url
+        $tracking_pixel = '<img border=0 width=1 alt="" height=1 src="'.route('mailTracker', [$hash]).'" />';
+
+        $linebreak = app(Str::class)->random(32);
+        $html = str_replace("\n", $linebreak, $html);
+
+        if (preg_match("/^(.*<body[^>]*>)(.*)$/", $html, $matches)) {
+            $html = $matches[1].$matches[2].$tracking_pixel;
+        } else {
+            $html = $html . $tracking_pixel;
+        }
+        $html = str_replace($linebreak, "\n", $html);
+
+        return $html;
     }
 
 

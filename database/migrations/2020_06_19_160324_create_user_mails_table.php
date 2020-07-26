@@ -23,6 +23,12 @@ class CreateUserMailsTable extends Migration
             $table->text('body');
             $table->string('type');
             $table->string('replyto');
+            $table->string('pixel')->unique()->nullable();
+            $table->boolean('is_track');
+            $table->text('ip_address')->nullable();
+            $table->text('HTTP_USER_AGENT')->nullable();
+            $table->string('REQUEST_TIME')->nullable();
+            $table->integer('views')->default(0);
             $table->timestamps();
         });
     }

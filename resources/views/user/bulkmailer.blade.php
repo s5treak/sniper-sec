@@ -85,7 +85,7 @@
                     </div>
 
                     @include('include.success')
-                 
+                  
                 
                     <form action="{{url('/bulk-mailer')}}" method="POST">
                       @csrf
@@ -94,7 +94,7 @@
                             <div class="form-group row">
                                 <label for="to" class="col-form-label col-md-1">To :</label>
                                 <div class="col-md-11">
-                                    <input type="text" class="form-control" id="to" name="emails">
+                                    <input type="text" class="form-control" name="emails">
                                    
 									@if($errors->has('emails'))
                                     <span  role="alert">
@@ -126,6 +126,13 @@
                                     </span>
                                     @endif
                                 </div>
+                            </div>
+
+                            <div class="form-check">
+                                <label class="form-check-label">
+                                    <input class="form-check-input" name="is_track" type="checkbox" value="1">
+                                    <span class="form-check-sign">Track this Message</span>
+                                </label>
                             </div>
                             
                         </div>

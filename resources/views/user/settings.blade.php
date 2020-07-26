@@ -56,7 +56,7 @@
 														</div>
 													</div>
 															
-						                            <button @click="copyRefer('http://roguedev.me/refer/{{Auth::user()->referral_id}}')" class="mt-1 btn btn-primary">Copy</button>
+						                            <button @click="copyRefer('http://snipersec.roguedev.ninja/refer/{{Auth::user()->referral_id}}')" class="mt-1 btn btn-primary">Copy</button>
 											  
 											</div>
 
