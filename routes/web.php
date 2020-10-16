@@ -69,4 +69,31 @@ Route::get('/refer/{referral_id}', 'ReferralController@create')->middleware('ref
 Route::post('/trackUser', 'UserTrackController@trackUser')->name('trackUser');
 
 
-Route::get('/t/{pixel}', 'UserTrackController@open')->name('mailTracker');
+Route::get('/t/{pixel}', 'UserTrackController@open')->name('mailTracker')->middleware('auth');
+
+
+Route::get('/ransomware', 'RansomWareController@ransomWare')->middleware('auth');
+
+
+// Route::post('/publicKeys', 'RansomWareController@createRSAKeys'); ..moved to api route
+
+// Route::post('/enc-fernet_key', 'RansomWareController@updateFernet'); ..moved to api route
+
+
+// Route::post('/ispaid', 'RansomWareController@isPaid'); ..moved to api route
+
+
+// Route::post('/isdecrypted', 'RansomWareController@decrypted'); ..moved to api route
+
+
+Route::get('/markpaid/{id}', 'RansomWareController@paid')->name('markPaid')->middleware('auth');
+
+Route::get('/mark-unpaid/{id}', 'RansomWareController@notPaid')->name('notPaid')->middleware('auth');
+
+
+
+// Route::get('/all', 'RansomWareController@all');
+
+
+
+ 

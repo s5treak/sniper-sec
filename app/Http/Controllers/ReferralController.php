@@ -48,7 +48,7 @@ class ReferralController extends Controller
             'email' => $request['email'],
             'password' => Hash::make($request['password']),
             'referral_id' => \str::random(18),
-            'referred_by' => $referral->id
+            'referred_by' => $request->referral_id
         ]);
 
 

@@ -98,6 +98,16 @@
                                <i class="fa fa-biohazard" style="font-size: 24px;"></i>
                                 <p>Virus Payload</p>
                                 
+                            </a> 
+                        </li>
+
+
+                        <li class="nav-item">
+                            <a href="{{url('/ransomware')}}">
+              
+                              <i class="fas fa-virus" style="font-size: 24px;"></i>
+                                <p>RansomeWare</p>
+                                
                             </a>
                         </li>
 

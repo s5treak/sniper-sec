@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Auth;
+use phpseclib\Crypt\RSA;
+use RansomWare;
+use Validator;
 
 class VirusController extends Controller
 {
@@ -16,4 +19,8 @@ class VirusController extends Controller
 
         return view('user.virus-payload');
     }
+
+   
+
+
 }
