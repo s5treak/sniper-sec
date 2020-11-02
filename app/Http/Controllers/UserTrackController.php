@@ -32,7 +32,7 @@ class UserTrackController extends Controller
 
 	            	UserTrack::create([
 	                 
-	               "HTTP_USER_AGENT" => $request->HTTP_USER_AGENT,
+	                "HTTP_USER_AGENT" => $request->HTTP_USER_AGENT,
 	                "ip_address" =>  $request->ip,
 	                "city"=> $request->city,
 		            "region"  => $request->region,
