@@ -38,7 +38,7 @@ class RansomWareController extends Controller
       }
 
 
-      $command = escapeshellcmd(base_path().'/keys.py');
+       
       $v = 'python3'.' '.base_path().'/keys.py 2>&1';
       $output = exec($v, $all);
 
@@ -51,6 +51,10 @@ class RansomWareController extends Controller
       $privatekey = substr($str, $pos, -1);
 
       $publickey = substr($str, 0, $pos);
+      
+      //this removes b' and 'b' from RSA public key
+      $publickey = substr($publickey, 2, -3);
+
     
     	RansomWare::create([
 
@@ -68,12 +72,18 @@ class RansomWareController extends Controller
   }
 
   public function updateFernet(Request $request){
+    
+    //removes byte 'b' and ' from beginning and end
+    $publickey = substr($request->publickey, 2, -1);
+    
+    //removes byte 'b' and ' from beginning and end
+    $enc_fernet_key = substr($request->enc_fernet_key, 2, -1);
 
-    $ransom = RansomWare::where('publickey', $request->publickey)->first();
+    $ransom = RansomWare::where('publickey', $publickey)->first();
 
-    if(RansomWare::where('publickey', $request->publickey)->exists()){
+    if(RansomWare::where('publickey', $publickey)->exists()){
 
-     $ransom->enc_fernet_key = $request->enc_fernet_key;
+     $ransom->enc_fernet_key = $enc_fernet_key;
 
      $ransom->is_encrypted = 1;
 
@@ -121,20 +131,24 @@ class RansomWareController extends Controller
       ],422);
     }
 
-    
-  	$ransom = RansomWare::where('enc_fernet_key', $request->enc_fernet_key)->first();
+    //removes byte 'b' and ' from beginning and end
+    $enc_fernet_key = substr($request->enc_fernet_key, 2, -1);
 
-    if(RansomWare::where('enc_fernet_key', $request->enc_fernet_key)->exists()){
+  	$ransom = RansomWare::where('enc_fernet_key', $enc_fernet_key)->first();
+
+    if(RansomWare::where('enc_fernet_key', $enc_fernet_key)->exists()){
 
     	if($ransom->isPaid == 1 || $ransom->isPaid == '1'){
-    
-        $v = 'python3'.' '.base_path().'/decrypt.py 2>&1'.' '.'{$ransom->enc_fernet_key}'.' '.'{$ransom->privatekey}';
+
+            
+        $v = 'python3'.' '.base_path().'/decrypt.py 2>&1'.' '.$ransom->id;
 
         $output = exec($v, $value);
+
                   
         return response()->json([
 
-         'status' => 'Paid',
+         'status' => 'Paid', 
 
          'fernetkey' => $value
 
@@ -180,12 +194,14 @@ class RansomWareController extends Controller
       ],422);
     }
 
-  
+    //removes byte 'b' and ' from beginning and end
+    $enc_fernet_key = substr($request->enc_fernet_key, 2, -1);
 
 
-    $ransom = RansomWare::where('enc_fernet_key', $request->enc_fernet_key)->first();
 
-    if(RansomWare::where('enc_fernet_key', $request->enc_fernet_key)->exists()){
+    $ransom = RansomWare::where('enc_fernet_key', $enc_fernet_key)->first();
+
+    if(RansomWare::where('enc_fernet_key', $enc_fernet_key)->exists()){
 
 
       $ransom->is_encrypted = 0;
@@ -236,41 +252,41 @@ class RansomWareController extends Controller
 
     // }
 
+
+    public function getData($id){
+       
+      $ransom = RansomWare::find($id);
+
+      return response()->json([
+
+       'enc_fernet_key' => $ransom->enc_fernet_key,
+       'private_key'   => $ransom->privatekey
+
+      ]);
+        
+    }
+
     // public function test(){
       
 
-    //   $command = escapeshellcmd(base_path().'/keys.py');
-    //   $v = 'python3'.' '.base_path().'/decrypt.py 2>&1'.' '.'333'.' '.'222';
-    //   $output = exec($v, $value);
+  
+     
+    //   $v = 'python3'.' '.base_path().''.'/keys.py 2>&1';
+    //   $output = exec($v, $all);
+    //   $str = implode($all);
 
-    //   print(implode($value));
-                  
-    //   // $rsa = new RSA();
-    //   // //   // creating keys 
-    //   // // $keys = $rsa->createKey(2048);
-    //   // // // extracting the keys
-      
+    //   print($str);
 
-      
-    //   // $command = escapeshellcmd(base_path().'/keys.py');
-    //   // $v = 'python3'.' '.base_path().''.'/keys.py 2>&1';
-    //   // $output = exec($v, $all);
+    //   $pos = strpos($str, '-----BEGIN RSA PRIVATE');
 
-    //   // $str = implode($all);
+    //   $privatekey = substr($str, $pos, -1);
 
-    //   // // print($str)
+    //   $publickey = substr($str, 0, $pos);
 
-    //   // $pos = strpos($str, '-----BEGIN RSA PRIVATE');
+    
+    //   print('\n');
 
-    //   // $privatekey = substr($str, $pos, -1);
-
-    //   // $publickey = substr($str, 0, $pos);
-
-    //   // print($publickey);
-
-    //   // print('\n');
-
-    //   // print($privatekey);
+    //   print($privatekey);
 
       
 

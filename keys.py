@@ -32,9 +32,9 @@ def generateRSA():
 
     #print(sys.argv[1])
 
-    print(public_key.decode('utf8'))
+    print(public_key)
 
-    print(private_key.decode('utf8'))
+    print(private_key)
 
  #    print(os.getcwd())
 

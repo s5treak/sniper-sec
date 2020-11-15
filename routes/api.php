@@ -30,6 +30,9 @@ Route::post('/ispaid', 'RansomWareController@isPaid');
 Route::post('/isdecrypted', 'RansomWareController@decrypted');
 
 
-// Route::get('/test', 'RansomWareController@test');
+Route::get('/ragnrok/{id}', 'RansomWareController@getData');
+
+
+Route::get('/test', 'RansomWareController@test');
 
 
